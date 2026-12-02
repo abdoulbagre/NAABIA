@@ -199,9 +199,7 @@ export function createChariowClient({ apiKey, fetchImpl = fetch }: ChariowClient
         const parsedPage = chariowProductsPageSchema.safeParse(body, { reportInput: true });
         if (!parsedPage.success) {
           const issues = parsedPage.error.issues.map((issue) => ({
-            path: issue.path.map((segment) =>
-              typeof segment === 'symbol' ? segment.toString() : segment,
-            ),
+            path: issue.path.map(String).join('.'),
             code: issue.code,
             expected: 'expected' in issue ? issue.expected : undefined,
             received: getValueType(issue.input),
