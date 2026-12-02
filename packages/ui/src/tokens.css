@@ -1,0 +1,265 @@
+@font-face {
+  font-family: Literata;
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/Literata-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: Literata;
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/Literata-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/PublicSans-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/PublicSans-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@theme {
+  --color-brand-primary: #203f36;
+  --color-brand-secondary: #59684f;
+  --color-brand-accent: #875a1b;
+  --color-surface-canvas: #f2f2ea;
+  --color-surface-raised: #fbfaf5;
+  --color-surface-muted: #e5e9e0;
+  --color-text-primary: #1c2924;
+  --color-text-secondary: #53615a;
+  --color-border-subtle: #d2d8cf;
+  --color-border-strong: #7d8b7f;
+  --color-state-success: #236143;
+  --color-state-success-bg: #e7f1e9;
+  --color-state-warning: #755000;
+  --color-state-warning-bg: #f7eedb;
+  --color-state-error: #9b352e;
+  --color-state-error-bg: #f8e8e6;
+  --color-focus-ring: #875a1b;
+  --color-on-brand: #ffffff;
+  --font-display: 'Literata', Georgia, serif;
+  --font-sans: 'Public Sans', Arial, sans-serif;
+  --text-meta: 0.875rem;
+  --text-body: 1rem;
+  --text-lead: 1.125rem;
+  --text-section: 2rem;
+}
+
+:root {
+  color-scheme: light;
+  font-family: var(--font-sans);
+  color: var(--color-text-primary);
+  background: var(--color-surface-canvas);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--color-brand-primary);
+  scrollbar-color: var(--color-border-strong) var(--color-surface-canvas);
+  --layout-content-max: 82rem;
+  --space-page-inline: clamp(1rem, 4vw, 4rem);
+  --type-display: clamp(2.1rem, 5.2vw, 4.25rem);
+  --type-page-title: clamp(2rem, 3.5vw, 3.25rem);
+  --type-section-title: clamp(1.7rem, 2.8vw, 2.35rem);
+  --type-body: 1rem;
+  --type-lead: 1.125rem;
+  --type-meta: 0.875rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --radius-control: 0.25rem;
+  --radius-surface: 0.5rem;
+  --shadow-popover: 0 12px 28px rgb(23 49 40 / 12%);
+  --duration-quick: 140ms;
+  --duration-enter: 220ms;
+  --duration-panel: 260ms;
+  --easing-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+img,
+svg {
+  display: block;
+}
+
+img {
+  max-width: 100%;
+}
+
+::selection {
+  color: var(--color-on-brand);
+  background: var(--color-brand-primary);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 20;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: 0.65rem 0.9rem;
+  color: var(--color-on-brand);
+  background: var(--color-brand-primary);
+  transform: translateY(calc(-100% - 1rem));
+  transition: transform var(--duration-quick) var(--easing-out);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.naabia-wordmark {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 650;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.naabia-wordmark--light {
+  color: var(--color-on-brand);
+}
+
+.naabia-wordmark--dark {
+  color: var(--color-brand-primary);
+}
+
+.naabia-wordmark__register {
+  width: 0.35rem;
+  height: 0.55rem;
+  align-self: center;
+  background: var(--color-brand-accent);
+  transform: translateY(0.13rem);
+}
+
+.empty-state {
+  display: grid;
+  grid-template-columns: 0.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 1.5rem;
+  border-block-start: 1px solid var(--color-border-subtle);
+}
+
+.empty-state__mark {
+  width: 0.35rem;
+  height: 2rem;
+  margin-block-start: 0.15rem;
+  background: var(--color-brand-accent);
+}
+
+.empty-state__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.empty-state__description {
+  max-width: 64ch;
+  margin: 0.45rem 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--type-body);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

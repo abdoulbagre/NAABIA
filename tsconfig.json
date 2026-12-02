@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.base.json",
+  "include": [
+    "apps/**/*.ts",
+    "apps/**/*.tsx",
+    "packages/**/*.ts",
+    "packages/**/*.tsx",
+    "netlify/functions/**/*.ts",
+    "netlify/functions/**/*.mts",
+    "tests/**/*.ts",
+    "tests/**/*.tsx",
+    "drizzle.config.ts"
+  ],
+  "exclude": ["node_modules", "dist", "playwright-report", "test-results"]
+}

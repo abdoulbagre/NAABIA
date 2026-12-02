@@ -1,0 +1,57 @@
+{
+  "name": "naabia",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": "24.23.x"
+  },
+  "scripts": {
+    "dev:storefront": "npm run dev --workspace=@naabia/storefront",
+    "dev:admin": "npm run dev --workspace=@naabia/admin",
+    "build:storefront": "npm run build --workspace=@naabia/storefront",
+    "build:admin": "npm run build --workspace=@naabia/admin",
+    "build": "npm run build:storefront && npm run build:admin",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:e2e": "playwright test --config tests/e2e/playwright.config.ts",
+    "test:all": "npm test && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@netlify/functions": "6.1.2",
+    "@playwright/test": "1.65.2",
+    "@tailwindcss/vite": "4.3.5",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.13",
+    "@types/node": "^24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-react-refresh": "0.5.8",
+    "globals": "17.15.0",
+    "jsdom": "31.0.1",
+    "prettier": "3.10.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@naabia/database": "1.0.0",
+    "@naabia/shared": "1.0.0",
+    "@naabia/validation": "1.0.0",
+    "@netlify/database": "2.0.4",
+    "@netlify/identity": "2.0.1"
+  }
+}

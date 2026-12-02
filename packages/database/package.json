@@ -1,0 +1,19 @@
+{
+  "name": "@naabia/database",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/client.ts",
+    "./schema": "./src/schema.ts"
+  },
+  "dependencies": {
+    "@naabia/shared": "1.0.0",
+    "@netlify/database": "2.0.4",
+    "drizzle-orm": "1.0.0-beta.22"
+  },
+  "devDependencies": {
+    "drizzle-kit": "1.0.0-beta.22"
+  }
+}

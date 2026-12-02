@@ -1,0 +1,75 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+command = "npm run build"
+publish = "dist"
+functions = "netlify/functions"
+
+[build.environment]
+NODE_VERSION = "24.23.0"
+
+[functions]
+node_bundler = "esbuild"
+
+[dev]
+command = "npm run dev:storefront"
+targetPort = 5173
+port = 8888
+publish = "apps/storefront"
+
+[[redirects]]
+from = "/api/admin/catalog"
+to = "/.netlify/functions/admin-catalog"
+status = 200
+force = true
+
+[[redirects]]
+from = "/api/auth/logout"
+to = "/.netlify/functions/auth-logout"
+status = 200
+force = true
+
+[[redirects]]
+from = "/api/auth/session"
+to = "/.netlify/functions/auth-session"
+status = 200
+force = true
+
+[[redirects]]
+from = "/api/*"
+to = "/.netlify/functions/:splat"
+status = 200
+force = true
+
+[[redirects]]
+from = "/admin"
+to = "/admin/"
+status = 301
+
+[[redirects]]
+from = "/admin/*"
+to = "/admin/index.html"
+status = 200
+
+[[redirects]]
+from = "/@vite/*"
+to = "/@vite/:splat"
+status = 200
+force = true
+
+[[redirects]]
+from = "/@react-refresh"
+to = "/@react-refresh"
+status = 200
+force = true
+
+[[redirects]]
+from = "/@fs/*"
+to = "/@fs/:splat"
+status = 200
+force = true
+
+[[redirects]]
+from = "/*"
+to = "/index.html"
+status = 200
