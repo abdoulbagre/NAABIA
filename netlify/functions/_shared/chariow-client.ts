@@ -70,11 +70,21 @@ function getRetryAfter(response: Response): string | undefined {
   return seconds <= 3600 ? String(seconds) : undefined;
 }
 
+function getContentTypeClass(response: Response): 'json' | 'other' | 'missing' {
+  const contentType = response.headers.get('content-type');
+  if (!contentType) return 'missing';
+  return contentType.toLowerCase().includes('json') ? 'json' : 'other';
+}
+
 function responseError(response: Response): ApiError {
-  console.error('Chariow product request failed.', { status: response.status });
+  const retryAfter = getRetryAfter(response);
+  console.error('Chariow product request failed.', {
+    status: response.status,
+    contentType: getContentTypeClass(response),
+    ...(retryAfter ? { retryAfter } : {}),
+  });
 
   if (response.status === 429) {
-    const retryAfter = getRetryAfter(response);
     return new ApiError(
       429,
       'rate_limited',
@@ -105,7 +115,10 @@ export function createChariowClient({ apiKey, fetchImpl = fetch }: ChariowClient
       while (hasMorePages) {
         const remainingMs = deadline - Date.now();
         if (remainingMs <= 0 || pageCount >= MAX_PAGES) {
-          console.error('Chariow product pagination exceeded its request budget.');
+          console.error('Chariow product pagination exceeded its request budget.', {
+            pageCount,
+            reason: remainingMs <= 0 ? 'total_timeout' : 'page_limit',
+          });
           throw serviceUnavailable();
         }
 
@@ -115,6 +128,7 @@ export function createChariowClient({ apiKey, fetchImpl = fetch }: ChariowClient
 
         let response: Response;
         try {
+          console.info('Chariow product request started.', { page: pageCount + 1 });
           response = await fetchImpl(url, {
             headers: {
               Accept: 'application/json',
@@ -125,10 +139,24 @@ export function createChariowClient({ apiKey, fetchImpl = fetch }: ChariowClient
           });
         } catch (error) {
           const reason =
-            error instanceof Error && error.name === 'TimeoutError' ? 'timeout' : 'network';
-          console.error(`Chariow product request failed: ${reason}.`);
+            error instanceof Error && error.name === 'TimeoutError'
+              ? 'timeout'
+              : error instanceof TypeError
+                ? 'network'
+                : 'unexpected';
+          console.error('Chariow product fetch failed.', {
+            page: pageCount + 1,
+            reason,
+            ...(reason === 'unexpected' ? { errorType: 'other_error' } : {}),
+          });
           throw serviceUnavailable();
         }
+
+        console.info('Chariow product response received.', {
+          page: pageCount + 1,
+          status: response.status,
+          contentType: getContentTypeClass(response),
+        });
 
         if (!response.ok) {
           throw responseError(response);
@@ -138,13 +166,36 @@ export function createChariowClient({ apiKey, fetchImpl = fetch }: ChariowClient
         try {
           body = await response.json();
         } catch {
-          console.error('Chariow product response was not valid JSON.');
+          console.error('Chariow product response JSON parsing failed.', {
+            page: pageCount + 1,
+          });
+          throw serviceUnavailable();
+        }
+
+        const isRecord = (value: unknown): value is Record<string, unknown> =>
+          typeof value === 'object' && value !== null && !Array.isArray(value);
+        const structureIssue = !isRecord(body)
+          ? 'root_not_object'
+          : !Array.isArray(body.data)
+            ? 'data_not_array'
+            : !isRecord(body.pagination)
+              ? 'pagination_not_object'
+              : undefined;
+        if (structureIssue) {
+          console.error('Chariow product response structure was invalid.', {
+            page: pageCount + 1,
+            reason: structureIssue,
+          });
           throw serviceUnavailable();
         }
 
         const parsedPage = chariowProductsPageSchema.safeParse(body);
         if (!parsedPage.success) {
-          console.error('Chariow product response did not match the documented contract.');
+          console.error('Chariow product response failed schema validation.', {
+            page: pageCount + 1,
+            issueCount: parsedPage.error.issues.length,
+            issueCodes: [...new Set(parsedPage.error.issues.map((issue) => issue.code))],
+          });
           throw serviceUnavailable();
         }
 
@@ -158,7 +209,10 @@ export function createChariowClient({ apiKey, fetchImpl = fetch }: ChariowClient
 
         const nextCursor = parsedPage.data.pagination.next_cursor;
         if (!nextCursor || seenCursors.has(nextCursor)) {
-          console.error('Chariow product pagination returned an invalid cursor.');
+          console.error('Chariow product pagination returned an invalid cursor.', {
+            page: pageCount,
+            reason: !nextCursor ? 'missing_cursor' : 'repeated_cursor',
+          });
           throw serviceUnavailable();
         }
 

@@ -16,6 +16,13 @@ export interface PublicCatalogDependencies {
 
 export const config: Config = { method: ['GET'] };
 
+function getErrorType(error: unknown): 'type_error' | 'timeout_error' | 'other_error' | 'non_error' {
+  if (!(error instanceof Error)) return 'non_error';
+  if (error.name === 'TypeError') return 'type_error';
+  if (error.name === 'TimeoutError') return 'timeout_error';
+  return 'other_error';
+}
+
 export async function handlePublicCatalog(
   request: Request,
   dependencies?: PublicCatalogDependencies,
@@ -27,8 +34,21 @@ export async function handlePublicCatalog(
     const listCatalog =
       dependencies?.listCatalog ??
       (() => {
-        const apiKey = Netlify.env.get('CHARIOW_API_KEY');
+        let apiKey: string | undefined;
+        try {
+          apiKey = Netlify.env.get('CHARIOW_API_KEY');
+        } catch (error) {
+          console.error('Failed to read Chariow API credential.', {
+            errorType: getErrorType(error),
+          });
+          throw error;
+        }
+
         if (!apiKey || apiKey.trim().length === 0) {
+          console.error('Chariow API credential is unavailable.', {
+            variable: 'CHARIOW_API_KEY',
+            state: apiKey === undefined ? 'missing' : 'empty',
+          });
           throw new ApiError(
             503,
             'service_unavailable',
@@ -36,7 +56,18 @@ export async function handlePublicCatalog(
           );
         }
 
-        return createChariowClient({ apiKey }).listCatalog();
+        return (async () => {
+          try {
+            return await createChariowClient({ apiKey }).listCatalog();
+          } catch (error) {
+            if (!(error instanceof ApiError)) {
+              console.error('Unexpected Chariow catalogue exception.', {
+                errorType: getErrorType(error),
+              });
+            }
+            throw error;
+          }
+        })();
       });
     const data = await listCatalog();
     return jsonResponse({ data }, 200, {
