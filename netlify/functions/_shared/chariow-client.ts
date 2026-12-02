@@ -76,6 +76,12 @@ function getContentTypeClass(response: Response): 'json' | 'other' | 'missing' {
   return contentType.toLowerCase().includes('json') ? 'json' : 'other';
 }
 
+function getValueType(value: unknown): string {
+  if (value === null) return 'null';
+  if (Array.isArray(value)) return 'array';
+  return typeof value;
+}
+
 function responseError(response: Response): ApiError {
   const retryAfter = getRetryAfter(response);
   console.error('Chariow product request failed.', {
@@ -189,12 +195,22 @@ export function createChariowClient({ apiKey, fetchImpl = fetch }: ChariowClient
           throw serviceUnavailable();
         }
 
-        const parsedPage = chariowProductsPageSchema.safeParse(body);
+        // Zod includes the raw input only so the diagnostic can derive its type; it is never logged.
+        const parsedPage = chariowProductsPageSchema.safeParse(body, { reportInput: true });
         if (!parsedPage.success) {
+          const issues = parsedPage.error.issues.map((issue) => ({
+            path: issue.path.map((segment) =>
+              typeof segment === 'symbol' ? segment.toString() : segment,
+            ),
+            code: issue.code,
+            expected: 'expected' in issue ? issue.expected : undefined,
+            received: getValueType(issue.input),
+          }));
           console.error('Chariow product response failed schema validation.', {
             page: pageCount + 1,
             issueCount: parsedPage.error.issues.length,
             issueCodes: [...new Set(parsedPage.error.issues.map((issue) => issue.code))],
+            issues,
           });
           throw serviceUnavailable();
         }
